@@ -11,28 +11,25 @@ func (p *Postgres) SearchTelemetryJobs(ctx context.Context, request domain.Searc
 	request = request.Normalize()
 	where := "WHERE TRUE"
 	args := []any{request.Limit, request.Offset}
-	countFilter := request.CountFilter()
 	countArgs := make([]any, 0, 3)
 	countWhere := "WHERE TRUE"
 	if request.Filter.MissionID != "" {
 		args = append(args, request.Filter.MissionID)
 		where += fmt.Sprintf(" AND mission_id=$%d", len(args))
-		countArgs = append(countArgs, countFilter.MissionID)
+		countArgs = append(countArgs, request.Filter.MissionID)
 		countWhere += fmt.Sprintf(" AND mission_id=$%d", len(countArgs))
 	}
 	if request.Filter.Status != "" {
 		args = append(args, request.Filter.Status)
 		where += fmt.Sprintf(" AND status=$%d", len(args))
-		countArgs = append(countArgs, countFilter.Status)
+		countArgs = append(countArgs, request.Filter.Status)
 		countWhere += fmt.Sprintf(" AND status=$%d", len(countArgs))
 	}
 	if request.Filter.Search != "" {
 		args = append(args, "%"+request.Filter.Search+"%")
 		where += fmt.Sprintf(" AND lower(task_code) LIKE lower($%d)", len(args))
-		if countFilter.Search != "" {
-			countArgs = append(countArgs, "%"+countFilter.Search+"%")
-			countWhere += fmt.Sprintf(" AND lower(task_code) LIKE lower($%d)", len(countArgs))
-		}
+		countArgs = append(countArgs, "%"+request.Filter.Search+"%")
+		countWhere += fmt.Sprintf(" AND lower(task_code) LIKE lower($%d)", len(countArgs))
 	}
 	order := "created_at"
 	switch request.Sort {

@@ -35,12 +35,6 @@ func (r SearchRequest) Normalize() SearchRequest {
 	return r
 }
 
-func (r SearchRequest) CountFilter() TelemetryJobFilter {
-	filter := r.Filter.Normalize()
-	filter.Search = ""
-	return filter
-}
-
 func SearchTelemetryJobs(items []TelemetryJob, request SearchRequest) []TelemetryJob {
 	request = request.Normalize()
 	filtered := make([]TelemetryJob, 0, len(items))
